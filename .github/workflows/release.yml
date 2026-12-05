@@ -1,0 +1,91 @@
+# CD: builds the Android APK and publishes it as a workflow artifact
+# (and as a GitHub release asset when a v* tag is pushed).
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # needed to create the GitHub release on tags
+    env:
+      APK: android/app/build/outputs/apk/release/app-release.apk
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+          cache: npm
+
+      # JDK 17 is the version expected by the Android Gradle build.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      # Caches Gradle dependencies and build outputs between runs.
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Unit tests
+        run: npm test -- --ci
+
+      # Generates android/ from app.json and the local module (Continuous Native Generation).
+      - name: Generate native project
+        run: npx expo prebuild --platform android --no-install --clean
+
+      # Without release keystore, Gradle signs with the project's debug keystore:
+      # always the same key, so a new APK installs over the previous one.
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon
+
+      # Optional: re-sign with your own keystore when the secrets are configured (see doc/ci-cd.md).
+      - name: Sign with release keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::warning::No release keystore configured: APK signed with the debug key."
+            echo "APK signed with the **debug key** (no release keystore secret)." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          KEYSTORE="$RUNNER_TEMP/release.keystore"
+          echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$KEYSTORE"
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$KEYSTORE" --ks-pass env:ANDROID_KEYSTORE_PASSWORD \
+            --ks-key-alias "$ANDROID_KEY_ALIAS" --key-pass env:ANDROID_KEY_PASSWORD \
+            "$APK"
+          rm -f "$KEYSTORE"
+          echo "APK signed with the **release keystore**." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Name the APK
+        run: |
+          mkdir -p dist
+          cp "$APK" "dist/quotatracker-${GITHUB_REF_NAME//\//-}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: quotatracker-apk
+          path: dist/*.apk
+
+      - name: Publish GitHub release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*.apk
