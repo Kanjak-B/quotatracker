@@ -3,6 +3,7 @@ export { Card } from './Card';
 export { DateTimeField } from './DateTimeField';
 export { Divider } from './Divider';
 export { EmptyState } from './EmptyState';
+export { LegendItem } from './LegendItem';
 export { LineChart, type ChartPoint, type ChartSeries } from './LineChart';
 export { LoadingState } from './LoadingState';
 export { ProgressBar, type ProgressSegment } from './ProgressBar';
