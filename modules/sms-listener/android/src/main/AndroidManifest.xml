@@ -1,0 +1,17 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- Only incoming SMS: no READ_SMS, no access to the inbox. -->
+  <uses-permission android:name="android.permission.RECEIVE_SMS" />
+
+  <application>
+    <!-- Static receiver: works even when the app is in the background or not running.
+         BROADCAST_SMS ensures only the system can deliver to it. -->
+    <receiver
+      android:name="expo.modules.smslistener.SmsReceiver"
+      android:exported="true"
+      android:permission="android.permission.BROADCAST_SMS">
+      <intent-filter>
+        <action android:name="android.provider.Telephony.SMS_RECEIVED" />
+      </intent-filter>
+    </receiver>
+  </application>
+</manifest>
