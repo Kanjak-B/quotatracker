@@ -4,7 +4,7 @@ Workflows GitHub Actions, dans `.github/workflows/`.
 
 ## CI — `ci.yml`
 
-- **Déclenchement** : push et pull request vers `develop`. Un nouveau commit annule le run précédent de la même branche.
+- **Déclenchement** : push et pull request vers `develop` et `main` (une pull request `develop` → `main` est donc vérifiée avant la fusion). Un nouveau commit annule le run précédent de la même branche.
 - **Environnement** : Ubuntu, Node 24 (LTS), cache npm basé sur `package-lock.json`.
 - **Étapes** :
 

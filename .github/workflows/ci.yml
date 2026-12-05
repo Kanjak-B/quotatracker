@@ -1,11 +1,11 @@
-# CI: lint, typecheck and unit tests on every push / pull request to develop.
+# CI: lint, typecheck and unit tests on every push / pull request to develop and main.
 name: CI
 
 on:
   push:
-    branches: [develop]
+    branches: [develop, main]
   pull_request:
-    branches: [develop]
+    branches: [develop, main]
 
 # Cancel an older run of the same branch when a new commit arrives.
 concurrency:

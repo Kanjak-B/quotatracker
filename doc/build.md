@@ -14,7 +14,7 @@ L'APK est construit par GitHub Actions (workflow `release.yml`, voir `ci-cd.md`)
    ```
 3. Attendre la fin dans l'onglet **Actions** (environ 10 à 15 min, coche verte). L'APK est joint à la **release** du tag (onglet **Releases**), facile à télécharger depuis le téléphone.
 
-Le bouton manuel **Actions** > **Android APK** > **Run workflow** n'apparaît que lorsque le workflow est présent sur la branche par défaut (`master`) : avant la fusion de `develop` dans `master`, passer par un tag.
+Le bouton manuel **Actions** > **Android APK** > **Run workflow** n'apparaît que lorsque le workflow est présent sur la branche par défaut (`main`) : avant la fusion de `develop` dans `main`, passer par un tag.
 
 ## 2. Récupérer l'APK
 
