@@ -9,6 +9,8 @@ export type QuotaRepository = {
   /** Archives the current plan (with its readings) and starts a new one. */
   startPlan(plan: Plan): Promise<StoredData>;
   deleteArchivedPlan(id: string): Promise<StoredData>;
+  /** Changes the end of the current plan (e.g. from an SMS expiration date). */
+  updateCurrentPlanEnd(end: number): Promise<StoredData>;
   /** Adds a reading to the current plan. Throws if there is no current plan. */
   addReading(reading: Reading): Promise<StoredData>;
   deleteReading(id: string): Promise<StoredData>;
@@ -56,6 +58,9 @@ export function createQuotaRepository(
 
     deleteArchivedPlan: (id) =>
       update((data) => ({ ...data, history: data.history.filter((p) => p.id !== id) })),
+
+    updateCurrentPlanEnd: (end) =>
+      update((data) => withCurrentPlan(data, (plan) => ({ ...plan, end }))),
 
     addReading: (reading) =>
       update((data) =>

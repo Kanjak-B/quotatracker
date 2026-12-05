@@ -12,6 +12,7 @@ type QuotaData = {
   error: Error | null;
   startPlan(plan: Plan): Promise<void>;
   deleteArchivedPlan(id: string): Promise<void>;
+  updateCurrentPlanEnd(end: number): Promise<void>;
   addReading(reading: Reading): Promise<void>;
   deleteReading(id: string): Promise<void>;
   updateSettings(patch: Partial<Settings>): Promise<void>;
@@ -50,6 +51,7 @@ export function QuotaDataProvider({ children, repository }: Props) {
       error,
       startPlan: (plan) => run(repo.startPlan(plan)),
       deleteArchivedPlan: (id) => run(repo.deleteArchivedPlan(id)),
+      updateCurrentPlanEnd: (end) => run(repo.updateCurrentPlanEnd(end)),
       addReading: (reading) => run(repo.addReading(reading)),
       deleteReading: (id) => run(repo.deleteReading(id)),
       updateSettings: (patch) => run(repo.updateSettings(patch)),

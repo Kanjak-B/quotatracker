@@ -1,10 +1,15 @@
 export { Button, type ButtonVariant } from './Button';
 export { Card } from './Card';
+export { DateTimeField } from './DateTimeField';
 export { Divider } from './Divider';
 export { EmptyState } from './EmptyState';
+export { LineChart, type ChartPoint, type ChartSeries } from './LineChart';
+export { LoadingState } from './LoadingState';
 export { ProgressBar, type ProgressSegment } from './ProgressBar';
 export { ScreenContainer } from './ScreenContainer';
+export { SegmentedControl } from './SegmentedControl';
 export { StatBox } from './StatBox';
 export { StatusBadge } from './StatusBadge';
+export { TableRow, type TableCell } from './TableRow';
 export { Text, type TextProps, type TextTone } from './Text';
 export { TextField } from './TextField';

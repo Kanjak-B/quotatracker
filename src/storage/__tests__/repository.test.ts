@@ -92,6 +92,13 @@ describe('QuotaRepository', () => {
     expect((await repo.load()).currentPlan?.readings).toHaveLength(2);
   });
 
+  it('updates the end of the current plan', async () => {
+    const { repo } = setup();
+    await expect(repo.updateCurrentPlanEnd(3000)).rejects.toThrow('No current plan');
+    await repo.startPlan(plan);
+    expect((await repo.updateCurrentPlanEnd(3000)).currentPlan?.end).toBe(3000);
+  });
+
   it('updates settings partially', async () => {
     const { repo } = setup();
     const data = await repo.updateSettings({ smsLabels: { lot1: 'A', lot2: 'B' } });

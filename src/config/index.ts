@@ -1,6 +1,3 @@
-/** Locale used for number and date formatting. */
-export const LOCALE = 'fr-FR';
-
 /** Default plan duration, in days (the end date stays editable). */
 export const DEFAULT_PERIOD_DAYS = 30;
 
@@ -18,3 +15,12 @@ export const SMS_LOT_LABELS = {
 
 /** Duration of an SMS listening window. */
 export const SMS_LISTEN_DURATION_MS = 2 * 60 * 1000;
+
+/** SMS expiration and plan end differing by more than this trigger an update proposal. */
+export const EXPIRATION_TOLERANCE_MS = 60 * 1000;
+
+/** Home screen refresh interval while displayed. */
+export const REFRESH_INTERVAL_MS = 60 * 1000;
+
+/** Number of readings listed on the Reading screen. */
+export const RECENT_READINGS_COUNT = 10;

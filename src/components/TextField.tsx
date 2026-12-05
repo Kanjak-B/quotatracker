@@ -8,17 +8,20 @@ type Props = {
   label: string;
   value: string;
   onChangeText: (text: string) => void;
+  /** Numeric keyboard with a unit suffix (default); false for free text without unit. */
+  numeric?: boolean;
   unit?: string;
   error?: string;
   placeholder?: string;
 };
 
-/** Numeric input with a unit suffix (Mo by default). */
+/** Input field, numeric with a unit suffix (Mo) by default. */
 export function TextField({
   label,
   value,
   onChangeText,
-  unit = strings.units.mb,
+  numeric = true,
+  unit = numeric ? strings.units.mb : undefined,
   error,
   placeholder,
 }: Props) {
@@ -47,10 +50,10 @@ export function TextField({
           onChangeText={onChangeText}
           placeholder={placeholder}
           placeholderTextColor={colors.textMuted}
-          keyboardType="decimal-pad"
+          keyboardType={numeric ? 'decimal-pad' : 'default'}
           style={[theme.typography.body, { flex: 1, color: colors.text }]}
         />
-        <Text tone="textMuted">{unit}</Text>
+        {unit ? <Text tone="textMuted">{unit}</Text> : null}
       </View>
       {error ? (
         <Text variant="caption" tone="danger">
