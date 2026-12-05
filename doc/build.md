@@ -28,7 +28,8 @@ Pour le mettre sur le téléphone, au choix :
 
 1. Ouvrir l'APK depuis l'app **Fichiers** (ou le navigateur).
 2. Si Android bloque l'installation : **Paramètres** > **Applications** > **Accès spéciaux** > **Installer des applis inconnues** > choisir l'app utilisée pour ouvrir l'APK (Fichiers, Chrome…) > **Autoriser**. Revenir et relancer l'installation.
-3. Ouvrir **quotatracker**.
+3. Si le message « You can't install the app on your device » (ou « Bloquée par Play Protect ») apparaît : c'est **Play Protect** qui se méfie d'une app hors Play Store utilisant les SMS. Ouvrir **Play Store** > photo de profil > **Play Protect** > ⚙️ > désactiver **Analyser les applis avec Play Protect**, installer l'APK, puis **réactiver** Play Protect (l'app installée reste en place).
+4. Ouvrir **quotatracker**.
 
 **Mises à jour** : refaire les mêmes étapes. Le nouvel APK s'installe par-dessus l'ancien et **les données sont conservées** (même clé de signature). Ne pas désinstaller l'app : cela efface les données locales.
 
