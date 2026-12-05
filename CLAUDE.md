@@ -18,3 +18,6 @@ Expo SDK 58 starter (`index.ts` → `App.tsx`), npm. No Expo Router. Code goes i
 ## Commands
 
 `npm start`, `npm run lint` (`eslint .`), `npm run typecheck`, `npm run format`, `npm test` (Jest + `jest-expo`). Single test: `npx jest <path>` or `npx jest -t "<name>"`. `npx expo install … -- --dev` from Git Bash put packages in `dependencies`: check `package.json` after installing dev deps.
+
+
+Le commit toujours en francais, conventional commit.
