@@ -30,7 +30,6 @@ import { useNow } from '../shared/useNow';
 import { buildHomeSummary, type HomeSummary } from './homeSummary';
 
 const s = strings.home;
-const CHART_HEIGHT = 180;
 
 export function HomeScreen() {
   return <PlanGate>{(plan) => <HomeContent plan={plan} />}</PlanGate>;
@@ -99,7 +98,7 @@ function HomeContent({ plan }: { plan: StoredPlan }) {
         <Text variant="subtitle">{s.chartTitle}</Text>
         <LineChart
           accessibilityLabel={s.chartA11y}
-          height={CHART_HEIGHT}
+          height={theme.sizes.chartHeight}
           xDomain={[plan.start, plan.end]}
           yDomain={[0, initialTotal]}
           markerX={Math.min(Math.max(now, plan.start), plan.end)}

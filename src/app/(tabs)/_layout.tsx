@@ -39,7 +39,7 @@ export default function TabsLayout() {
               <Text
                 variant="caption"
                 tone={focused ? 'primary' : 'textMuted'}
-                style={{ fontWeight: focused ? '700' : '400' }}
+                style={{ fontWeight: focused ? theme.fontWeights.bold : theme.fontWeights.regular }}
               >
                 {tab.title}
               </Text>

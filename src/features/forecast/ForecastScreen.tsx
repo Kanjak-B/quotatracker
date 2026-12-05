@@ -4,12 +4,13 @@ import { ScreenContainer, TableRow, statusColor, type TableCell } from '../../co
 import type { StoredPlan } from '../../storage/types';
 import { strings } from '../../strings';
 import { formatMb, formatNumber, formatShortDateTime } from '../../utils/format';
+import { sizes } from '../../theme';
 import { PlanGate } from '../shared/PlanGate';
 import { useNow } from '../shared/useNow';
 import { buildForecastLines, type ForecastLine } from './forecastLines';
 
 const s = strings.forecast;
-const DATE_FLEX = 1.7;
+const DATE_FLEX = sizes.dateColumnFlex;
 
 const headerCells: TableCell[] = [
   { text: s.columns.end, flex: DATE_FLEX, align: 'left' },

@@ -52,7 +52,7 @@ export function TableRow({
           style={{
             flex: cell.flex ?? 1,
             textAlign: cell.align ?? 'right',
-            fontWeight: highlighted || header ? '700' : '400',
+            fontWeight: highlighted || header ? theme.fontWeights.bold : theme.fontWeights.regular,
             fontVariant: ['tabular-nums'],
           }}
         >

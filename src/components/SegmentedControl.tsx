@@ -45,7 +45,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
           >
             <Text
               tone={selected ? 'onPrimary' : 'text'}
-              style={{ fontWeight: selected ? '700' : '400' }}
+              style={{ fontWeight: selected ? theme.fontWeights.bold : theme.fontWeights.regular }}
             >
               {option.label}
             </Text>

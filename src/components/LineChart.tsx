@@ -28,10 +28,6 @@ type Props = {
   yMaxLabel?: string;
 };
 
-const DOT_RADIUS = 4;
-const STROKE = 2;
-const DASH = '6 6';
-
 /** Minimal line chart (react-native-svg); width follows the container. */
 export function LineChart({
   series,
@@ -44,8 +40,9 @@ export function LineChart({
   yMaxLabel,
 }: Props) {
   const theme = useTheme();
+  const { chartDotRadius: dotRadius, chartStroke: stroke, chartDash: dash } = theme.sizes;
   const [width, setWidth] = useState(0);
-  const pad = DOT_RADIUS + STROKE;
+  const pad = dotRadius + stroke;
 
   const [x0, x1] = xDomain;
   const [y0, y1] = yDomain;
@@ -68,7 +65,7 @@ export function LineChart({
               x2={width - pad}
               y2={height - pad}
               stroke={theme.colors.border}
-              strokeWidth={STROKE}
+              strokeWidth={stroke}
             />
             {markerX !== undefined ? (
               <Line
@@ -77,8 +74,8 @@ export function LineChart({
                 x2={sx(markerX)}
                 y2={height - pad}
                 stroke={theme.colors.textMuted}
-                strokeWidth={STROKE / 2}
-                strokeDasharray={DASH}
+                strokeWidth={stroke / 2}
+                strokeDasharray={dash}
               />
             ) : null}
             {series.map((s, i) => (
@@ -87,8 +84,8 @@ export function LineChart({
                 points={s.points.map((p) => `${sx(p.x)},${sy(p.y)}`).join(' ')}
                 fill="none"
                 stroke={theme.colors[s.color]}
-                strokeWidth={STROKE}
-                strokeDasharray={s.dashed ? DASH : undefined}
+                strokeWidth={stroke}
+                strokeDasharray={s.dashed ? dash : undefined}
               />
             ))}
             {series.map((s, i) =>
@@ -98,7 +95,7 @@ export function LineChart({
                       key={`dot-${i}-${j}`}
                       cx={sx(p.x)}
                       cy={sy(p.y)}
-                      r={DOT_RADIUS}
+                      r={dotRadius}
                       fill={theme.colors[s.color]}
                     />
                   ))

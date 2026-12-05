@@ -77,11 +77,22 @@ export const typography = {
 
 export type TypographyVariant = keyof typeof typography;
 
+export const fontWeights = {
+  regular: '400',
+  bold: '700',
+} as const satisfies Record<string, TextStyle['fontWeight']>;
+
 export const sizes = {
   minTouch: 44,
   borderWidth: 1,
   progressHeight: 12,
   markerWidth: 3,
+  chartHeight: 180,
+  chartStroke: 2,
+  chartDotRadius: 4,
+  chartDash: '6 6',
+  /** Relative width of the date column in tables. */
+  dateColumnFlex: 1.7,
 } as const;
 
 export const opacity = {
@@ -95,10 +106,20 @@ export type Theme = {
   spacing: typeof spacing;
   radii: typeof radii;
   typography: typeof typography;
+  fontWeights: typeof fontWeights;
   sizes: typeof sizes;
   opacity: typeof opacity;
 };
 
 export function buildTheme(scheme: ColorScheme): Theme {
-  return { scheme, colors: palettes[scheme], spacing, radii, typography, sizes, opacity };
+  return {
+    scheme,
+    colors: palettes[scheme],
+    spacing,
+    radii,
+    typography,
+    fontWeights,
+    sizes,
+    opacity,
+  };
 }
