@@ -169,6 +169,8 @@ export const fr = {
       actual: 'Réel',
     },
     current: 'Tranche en cours',
+    rowA11y: (end: string, consumption: string, lot1: string, lot2: string, actual: string) =>
+      `Fin de tranche ${end}, à consommer ${consumption}, lot 1 ${lot1}, lot 2 ${lot2}${actual ? `, réel ${actual}` : ''}`,
   },
   time: {
     months: [

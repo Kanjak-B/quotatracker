@@ -5,7 +5,10 @@ import { strings } from '../strings';
 import { useTheme, type ColorName } from '../theme';
 import { Text } from './Text';
 
-const statusColor: Record<QuotaStatus, Extract<ColorName, 'success' | 'primary' | 'danger'>> = {
+export const statusColor: Record<
+  QuotaStatus,
+  Extract<ColorName, 'success' | 'primary' | 'danger'>
+> = {
   ahead: 'success',
   onTrack: 'primary',
   behind: 'danger',

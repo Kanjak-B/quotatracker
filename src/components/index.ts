@@ -10,7 +10,7 @@ export { ProgressBar, type ProgressSegment } from './ProgressBar';
 export { ScreenContainer } from './ScreenContainer';
 export { SegmentedControl } from './SegmentedControl';
 export { StatBox } from './StatBox';
-export { StatusBadge } from './StatusBadge';
+export { StatusBadge, statusColor } from './StatusBadge';
 export { TableRow, type TableCell } from './TableRow';
 export { Text, type TextProps, type TextTone } from './Text';
 export { TextField } from './TextField';
