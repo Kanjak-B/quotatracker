@@ -6,10 +6,10 @@ Toutes les données restent sur le téléphone.
 
 ## Fonctionnalités
 
-- Accueil : état (en avance / en retard), restant par lot, plafond du jour, jours restants, graphe, projection
-- Relevés : saisie manuelle, copier-coller du SMS, écoute du SMS (permission `RECEIVE_SMS` uniquement)
+- Accueil : anneau du restant par lot, état (en avance / en retard), bouton **Écouter le SMS**, plafond du jour, jours restants, graphe, projection
+- Relevés : écoute du SMS (permission `RECEIVE_SMS` uniquement), saisie manuelle, copier-coller du SMS
 - Prévisions jour par jour, historique des périodes
-- Thème clair / sombre automatique, interface en français
+- Barre d'onglets à icônes, thème clair / sombre (bouton dans l'en-tête ou automatique), écran À propos, interface en français
 
 ## Prérequis
 

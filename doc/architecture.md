@@ -27,6 +27,7 @@ src/app/_layout.tsx          Stack racine : ThemeProvider + QuotaDataProvider
     forecast.tsx             Prévisions
     settings.tsx             Réglages
   plan/new.tsx               Nouvelle période (écran empilé)
+  about.tsx                  À propos (écran empilé)
 ```
 
 Les écrans qui ont besoin d'une période passent par `PlanGate` (`features/shared`), qui gère le chargement, les erreurs et l'état vide « Aucune période ».
@@ -67,10 +68,10 @@ Document stocké sous la clé `quotatracker:data` :
 
 | Champ | Contenu |
 |---|---|
-| `schemaVersion` | version du schéma (actuellement 1) |
+| `schemaVersion` | version du schéma (actuellement 2 ; la v2 ajoute `settings.themeMode`) |
 | `currentPlan` | période courante + ses relevés triés par date, ou `null` |
 | `history` | périodes archivées (avec leurs relevés), la plus récente en premier |
-| `settings` | libellés SMS des lots |
+| `settings` | libellés SMS des lots, préférence de thème (`system`, `light`, `dark`) |
 
 - **Écritures sérialisées** : deux mises à jour simultanées ne s'écrasent pas.
 - **Migrations** : `migrations[n]` fait passer un document de la version n à n + 1. Une donnée illisible ou d'une version plus récente lève une erreur au lieu d'être écrasée.
@@ -78,4 +79,4 @@ Document stocké sous la clé `quotatracker:data` :
 
 ## Thème
 
-`ThemeProvider` suit le thème du système (`useColorScheme`). `app.json` déclare `userInterfaceStyle: "automatic"`. `expo-system-ui` est installé, car il est requis pour que ce réglage soit pris en compte sur Android en development build. Les couleurs `success` et `warning` du mode clair sont plus foncées que la palette du prompt 0, pour atteindre un contraste de 4,5:1 sur fond blanc.
+`ThemeProvider` reçoit la préférence enregistrée (`settings.themeMode`) : `system` suit le téléphone (`useColorScheme`), `light` / `dark` forcent un mode (bouton de l'en-tête ou Réglages > Apparence). Les composants natifs (alertes, sélecteur de date) suivent toujours le téléphone. Couleurs unies uniquement, sans dégradé ; les variantes `*Soft` servent de fonds teintés et les cartes ont une ombre légère en mode clair. `app.json` déclare `userInterfaceStyle: "automatic"`. `expo-system-ui` est installé, car il est requis pour que ce réglage soit pris en compte sur Android en development build. Les couleurs `success` et `warning` du mode clair sont plus foncées que la palette du prompt 0, pour atteindre un contraste de 4,5:1 sur fond blanc.
