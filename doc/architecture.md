@@ -1,0 +1,61 @@
+# Architecture
+
+App Android Expo (SDK 58) / React Native, TypeScript strict. Point d'entrée : `index.ts` → `App.tsx`.
+
+## Structure
+
+```
+src/
+  config/      constantes métier (durée par défaut, tolérance, libellés et motif SMS, durée d'écoute, locale)
+  theme/       tokens clair/sombre, ThemeProvider, useTheme
+  strings/     textes de l'interface (français)
+  components/  composants UI réutilisables, alimentés uniquement par le thème
+  core/        logique métier pure (calculs, parsing SMS) + tests
+  storage/     persistance locale (repository, migrations) + QuotaDataProvider / useQuotaData
+  features/    écrans par fonctionnalité
+  utils/       formatage (nombres, dates)
+```
+
+## Couches
+
+```
+features (écrans)  ──►  components  ──►  theme, strings
+      │
+      ├──►  core (fonctions pures)  ──►  config
+      │
+      └──►  useQuotaData (storage/QuotaDataProvider)
+                 │
+                 ▼
+           QuotaRepository  ──►  KeyValueStore (expo-sqlite/kv-store)
+```
+
+- **`core/`** ne dépend ni de React ni du stockage : entrées/sorties simples, horodatages en millisecondes epoch, quantités en Mo. Testé unitairement.
+- **`storage/`** : l'UI ne l'appelle jamais directement. Elle passe par `useQuotaData()`, qui expose les données et les actions (`startPlan`, `addReading`, `deleteReading`, `deleteArchivedPlan`, `updateSettings`).
+- **`components/`** : aucune couleur, taille ou texte en dur. Tout vient de `theme/` et `strings/`.
+
+## Flux de données
+
+1. Au démarrage, `QuotaDataProvider` charge le document stocké (`repository.load()`), en appliquant les migrations si nécessaire.
+2. Une action (ex. nouveau relevé) passe par le repository, qui lit, modifie et réécrit le document, puis renvoie le nouvel état, poussé dans le contexte React.
+3. Les écrans dérivent l'affichage (restant théorique, écart, état, prévisions) en appelant les fonctions de `core/` sur ces données.
+
+## Stockage
+
+Choix : `expo-sqlite/kv-store` (API identique à AsyncStorage, module Expo officiel, inclus dans Expo Go). Le volume est faible (une période ≈ quelques dizaines de relevés), donc un seul document JSON suffit, sans requêtes SQL. L'interface `QuotaRepository` permet de passer à des tables SQL plus tard sans toucher à l'UI.
+
+Document stocké sous la clé `quotatracker:data` :
+
+| Champ | Contenu |
+|---|---|
+| `schemaVersion` | version du schéma (actuellement 1) |
+| `currentPlan` | période courante + ses relevés triés par date, ou `null` |
+| `history` | périodes archivées (avec leurs relevés), la plus récente en premier |
+| `settings` | libellés SMS des lots |
+
+- **Écritures sérialisées** : deux mises à jour simultanées ne s'écrasent pas.
+- **Migrations** : `migrations[n]` fait passer un document de la version n à n + 1. Une donnée illisible ou d'une version plus récente lève une erreur au lieu d'être écrasée.
+- **Nouvelle période** : la précédente est archivée dans `history`, jamais supprimée silencieusement.
+
+## Thème
+
+`ThemeProvider` suit le thème du système (`useColorScheme`). `app.json` déclare `userInterfaceStyle: "automatic"`. `expo-system-ui` est installé, car il est requis pour que ce réglage soit pris en compte sur Android en development build. Les couleurs `success` et `warning` du mode clair sont plus foncées que la palette du prompt 0, pour atteindre un contraste de 4,5:1 sur fond blanc.
