@@ -12,8 +12,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Current state
 
-Expo SDK 58 starter (`index.ts` → `App.tsx`), npm. No Expo Router, `src/`, lint, or tests yet (added in phase 1).
+Expo SDK 58 starter (`index.ts` → `App.tsx`), npm. No Expo Router. Code goes in `src/` (layout from `prompt/01-fondations.md` step 1.1).
 
 ## Commands
 
-`npm start` / `npm run android`. Phase 1 adds `lint`, `typecheck`, `format`, `test` scripts (Jest + `jest-expo`); single test: `npx jest <path>` or `npx jest -t "<name>"`.
+`npm start`, `npm run lint` (`eslint .`), `npm run typecheck`, `npm run format`, `npm test` (Jest + `jest-expo`). Single test: `npx jest <path>` or `npx jest -t "<name>"`. `npx expo install … -- --dev` from Git Bash put packages in `dependencies`: check `package.json` after installing dev deps.
