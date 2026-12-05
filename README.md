@@ -2,7 +2,7 @@
 
 Application Android qui suit la consommation d'un forfait Internet à deux lots et indique, d'un coup d'œil, si l'on est en avance ou en retard sur un plafond journalier fixe. Les données restent sur le téléphone.
 
-> En cours de développement (phase 1 : fondations).
+> En cours de développement : phase 2 terminée (écrans). La lecture automatique des SMS arrive en phase 3.
 
 ## Prérequis
 
@@ -26,6 +26,6 @@ npm test
 
 ## Structure
 
-`src/` : `config`, `theme`, `strings`, `components`, `core` (logique pure), `storage`, `features`, `utils`.
+`src/` : `app` (routes Expo Router), `config`, `theme`, `strings`, `components`, `core` (logique pure), `storage`, `features` (écrans), `utils`.
 
-Documentation détaillée : [`doc/`](doc/) (architecture, calculs, format SMS, CI/CD).
+Documentation détaillée : [`doc/`](doc/) (architecture, écrans, composants, calculs, format SMS, CI/CD).

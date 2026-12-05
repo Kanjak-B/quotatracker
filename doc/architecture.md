@@ -1,25 +1,44 @@
 # Architecture
 
-App Android Expo (SDK 58) / React Native, TypeScript strict. Point d'entrée : `index.ts` → `App.tsx`.
+App Android Expo (SDK 58) / React Native, TypeScript strict. Navigation : Expo Router (`main: expo-router/entry`), routes dans `src/app/`.
 
 ## Structure
 
 ```
 src/
-  config/      constantes métier (durée par défaut, tolérance, libellés et motif SMS, durée d'écoute, locale)
+  app/         routes Expo Router (fichiers minces qui réexportent les écrans de features/)
+  config/      constantes métier (durée par défaut, tolérance, libellés et motif SMS, durées)
   theme/       tokens clair/sombre, ThemeProvider, useTheme
   strings/     textes de l'interface (français)
-  components/  composants UI réutilisables, alimentés uniquement par le thème
-  core/        logique métier pure (calculs, parsing SMS) + tests
+  components/  composants UI réutilisables, alimentés uniquement par le thème (voir composants.md)
+  core/        logique métier pure (calculs, parsing SMS, validation des saisies) + tests
   storage/     persistance locale (repository, migrations) + QuotaDataProvider / useQuotaData
-  features/    écrans par fonctionnalité
-  utils/       formatage (nombres, dates)
+  features/    écrans et logique d'affichage par fonctionnalité (home, reading, forecast, settings, plan)
+  utils/       formatage (nombres, dates), toasts et confirmations
 ```
+
+## Navigation
+
+```
+src/app/_layout.tsx          Stack racine : ThemeProvider + QuotaDataProvider
+  (tabs)/_layout.tsx         barre d'onglets
+    index.tsx                Accueil
+    reading.tsx              Relevé
+    forecast.tsx             Prévisions
+    settings.tsx             Réglages
+  plan/new.tsx               Nouvelle période (écran empilé)
+```
+
+Les écrans qui ont besoin d'une période passent par `PlanGate` (`features/shared`), qui gère le chargement, les erreurs et l'état vide « Aucune période ».
+
+## Écoute SMS
+
+L'écran Relevé dépend de l'interface `SmsListener` (`features/reading/listen/types.ts`) : `requestPermission`, `startListening`, `stopListening`, `getPendingSms`, `onSmsReceived`. L'implémentation actuelle est factice : elle émet un SMS d'exemple 3 s après le début de l'écoute. En phase 3, le module natif remplace `smsListener` dans `features/reading/listen/index.ts`, sans changer l'UI. La machine d'états (`listenMachine.ts`) est pure et testée.
 
 ## Couches
 
 ```
-features (écrans)  ──►  components  ──►  theme, strings
+app (routes)  ──►  features (écrans)  ──►  components  ──►  theme, strings
       │
       ├──►  core (fonctions pures)  ──►  config
       │
@@ -30,7 +49,8 @@ features (écrans)  ──►  components  ──►  theme, strings
 ```
 
 - **`core/`** ne dépend ni de React ni du stockage : entrées/sorties simples, horodatages en millisecondes epoch, quantités en Mo. Testé unitairement.
-- **`storage/`** : l'UI ne l'appelle jamais directement. Elle passe par `useQuotaData()`, qui expose les données et les actions (`startPlan`, `addReading`, `deleteReading`, `deleteArchivedPlan`, `updateSettings`).
+- **`storage/`** : l'UI ne l'appelle jamais directement. Elle passe par `useQuotaData()`, qui expose les données et les actions (`startPlan`, `deleteArchivedPlan`, `updateCurrentPlanEnd`, `addReading`, `deleteReading`, `updateSettings`).
+- **`features/*/…Summary.ts`, `forecastLines.ts`** : dérivation pure des données affichées (testée), séparée du rendu.
 - **`components/`** : aucune couleur, taille ou texte en dur. Tout vient de `theme/` et `strings/`.
 
 ## Flux de données

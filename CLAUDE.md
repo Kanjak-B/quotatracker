@@ -8,12 +8,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 - `prompt/00-regles-et-methode.md`: working rules (git, code quality, design, CI/CD, docs). Read first.
 - `prompt/01-fondations.md`, `02-ecrans.md`, `03-sms-et-livraison.md`: phase specs. Only start a phase once the user has sent it.
-- `doc/architecture.md`, `doc/calculs.md`, `doc/format-sms.md`, `doc/ci-cd.md`: what is built so far (keep them in sync with the code).
+- `doc/architecture.md`, `doc/ecrans.md`, `doc/composants.md`, `doc/calculs.md`, `doc/format-sms.md`, `doc/ci-cd.md`: what is built so far (keep them in sync with the code).
 - `doc/context-app.md`: product context. `doc/exemple_quota_internet_2026-12_2027-01.md`: reference dataset for tests.
 
 ## Current state
 
-Expo SDK 58 starter (`index.ts` → `App.tsx`), npm. No Expo Router. Code goes in `src/` (layout from `prompt/01-fondations.md` step 1.1).
+Expo SDK 58, npm, Expo Router (routes in `src/app/` are thin re-exports of screens in `src/features/`). Layout described in `doc/architecture.md`.
 
 ## Commands
 
