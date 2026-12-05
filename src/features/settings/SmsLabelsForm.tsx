@@ -25,8 +25,12 @@ export function SmsLabelsForm({ labels, onSave }: Props) {
     setError(false);
     setLot1(trimmed.lot1);
     setLot2(trimmed.lot2);
-    await onSave(trimmed);
-    showToast(s.labelsSaved);
+    try {
+      await onSave(trimmed);
+      showToast(s.labelsSaved);
+    } catch {
+      showToast(strings.errors.saveFailed);
+    }
   };
 
   return (

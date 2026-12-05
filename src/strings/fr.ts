@@ -49,6 +49,7 @@ export const fr = {
     endBeforeStart: 'La fin doit être après le début.',
     emptyPlan: 'Le total des lots doit être supérieur à 0.',
     beforeStart: 'Le relevé est antérieur au début de la période.',
+    afterEnd: 'Le relevé est postérieur à la fin de période : crée une nouvelle période.',
     future: 'Le relevé ne peut pas être dans le futur.',
     saveFailed: 'Impossible d’enregistrer. Réessaie.',
     loadFailed: 'Impossible de charger les données enregistrées.',

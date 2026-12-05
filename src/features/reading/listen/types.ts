@@ -6,8 +6,8 @@ export type SmsPermission = 'granted' | 'denied' | 'blocked';
 /** SMS reception during a listening window. Implemented natively in phase 3. */
 export type SmsListener = {
   requestPermission(): Promise<SmsPermission>;
-  /** Starts a window; only SMS starting with `prefix` are captured (one per window). */
-  startListening(durationMs: number, prefix: string): Promise<void>;
+  /** Starts a window; only SMS matching `pattern` (regex, case-insensitive) are captured, one per window. */
+  startListening(durationMs: number, pattern: string): Promise<void>;
   stopListening(): Promise<void>;
   /** SMS captured while the app was in the background (cleared once read). */
   getPendingSms(): Promise<ReceivedSms | null>;

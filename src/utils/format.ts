@@ -1,8 +1,8 @@
+import { DAY_MS } from '../core/quota';
 import { strings } from '../strings';
 
 const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
-const DAY_MS = 24 * HOUR_MS;
 
 // French separators: narrow no-break space for thousands, comma for decimals.
 const THOUSANDS = ' ';

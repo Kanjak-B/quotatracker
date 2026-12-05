@@ -7,6 +7,7 @@ export type FieldError =
   | 'endBeforeStart'
   | 'emptyPlan'
   | 'beforeStart'
+  | 'afterEnd'
   | 'future';
 
 /** Parses a user-typed MB amount: `20510`, `20 510`, `1367,33`. Null if not a number. */
@@ -47,6 +48,14 @@ export function validatePlan(
 export type ReadingInput = { at: number; lot1: string; lot2: string };
 export type ReadingErrors = Partial<Record<'at' | 'lot1' | 'lot2', FieldError>>;
 
+/** A reading must lie within the plan and not in the future. */
+export function readingTimeError(at: number, plan: Plan, now: number): FieldError | null {
+  if (at < plan.start) return 'beforeStart';
+  if (at > plan.end) return 'afterEnd';
+  if (at > now) return 'future';
+  return null;
+}
+
 /** Validates a manual reading against the plan; `now` bounds future timestamps. */
 export function validateReading(
   input: ReadingInput,
@@ -54,8 +63,8 @@ export function validateReading(
   now: number,
 ): { ok: true; lot1: number; lot2: number } | { ok: false; errors: ReadingErrors } {
   const errors: ReadingErrors = {};
-  if (input.at < plan.start) errors.at = 'beforeStart';
-  else if (input.at > now) errors.at = 'future';
+  const timeError = readingTimeError(input.at, plan, now);
+  if (timeError) errors.at = timeError;
   const lot1Error = amountError(input.lot1);
   const lot2Error = amountError(input.lot2);
   if (lot1Error) errors.lot1 = lot1Error;

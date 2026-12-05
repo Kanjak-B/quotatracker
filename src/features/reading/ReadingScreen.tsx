@@ -7,7 +7,8 @@ import type { Reading, ReadingSource } from '../../core/types';
 import { useQuotaData } from '../../storage/QuotaDataProvider';
 import type { StoredData, StoredPlan } from '../../storage/types';
 import { strings } from '../../strings';
-import { showToast } from '../../utils/notify';
+import { readingTimeError } from '../../core/input';
+import { reportFailure, showToast } from '../../utils/notify';
 import { PlanGate } from '../shared/PlanGate';
 import { ClipboardReading } from './ClipboardReading';
 import { ListenReading } from './ListenReading';
@@ -35,20 +36,28 @@ function ReadingContent({ plan, data }: { plan: StoredPlan; data: StoredData }) 
   const [mode, setMode] = useState<Mode>('manual');
   const [pending, setPending] = useState<Pending | null>(null);
   const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const last = plan.readings[plan.readings.length - 1];
 
-  const save = async (reading: Reading) => {
+  /** Saves any reading (manual, clipboard, SMS); resolves true on success. */
+  const save = async (reading: Reading): Promise<boolean> => {
+    const timeError = readingTimeError(reading.at, plan, Date.now());
+    if (timeError) {
+      setSaveError(strings.errors[timeError]);
+      return false;
+    }
     setSaving(true);
-    setSaveError(false);
+    setSaveError(null);
     try {
       await addReading(reading);
       setPending(null);
       showToast(s.saved);
       router.navigate('/');
+      return true;
     } catch {
-      setSaveError(true);
+      setSaveError(strings.errors.saveFailed);
+      return false;
     } finally {
       setSaving(false);
     }
@@ -63,10 +72,8 @@ function ReadingContent({ plan, data }: { plan: StoredPlan; data: StoredData }) 
     [],
   );
 
-  const updateEnd = async (end: number) => {
-    await updateCurrentPlanEnd(end);
-    showToast(s.endUpdated);
-  };
+  const updateEnd = (end: number) =>
+    reportFailure(updateCurrentPlanEnd(end).then(() => showToast(s.endUpdated)));
 
   return (
     <ScreenContainer>
@@ -74,6 +81,7 @@ function ReadingContent({ plan, data }: { plan: StoredPlan; data: StoredData }) 
         <ReadingConfirmation
           parsed={pending.parsed}
           at={pending.at}
+          planStart={plan.start}
           planEnd={plan.end}
           saving={saving}
           onConfirm={() =>
@@ -84,7 +92,10 @@ function ReadingContent({ plan, data }: { plan: StoredPlan; data: StoredData }) 
               source: pending.source,
             })
           }
-          onCancel={() => setPending(null)}
+          onCancel={() => {
+            setPending(null);
+            setSaveError(null);
+          }}
           onUpdateEnd={updateEnd}
         />
       ) : (
@@ -111,8 +122,11 @@ function ReadingContent({ plan, data }: { plan: StoredPlan; data: StoredData }) 
           ) : null}
         </>
       )}
-      {saveError ? <Text tone="danger">{strings.errors.saveFailed}</Text> : null}
-      <RecentReadings readings={plan.readings} onDelete={(id) => void deleteReading(id)} />
+      {saveError ? <Text tone="danger">{saveError}</Text> : null}
+      <RecentReadings
+        readings={plan.readings}
+        onDelete={(id) => reportFailure(deleteReading(id))}
+      />
     </ScreenContainer>
   );
 }

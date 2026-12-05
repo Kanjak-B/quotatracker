@@ -6,39 +6,40 @@ import android.content.Context
 internal object SmsStore {
   private const val PREFS = "quotatracker.sms_listener"
   private const val KEY_LISTEN_UNTIL = "listenUntil"
-  private const val KEY_PREFIX = "prefix"
+  private const val KEY_PATTERN = "pattern"
   private const val KEY_BODY = "pendingBody"
   private const val KEY_RECEIVED_AT = "pendingReceivedAt"
 
   private fun prefs(context: Context) = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-  fun startWindow(context: Context, listenUntil: Long, prefix: String) {
+  fun startWindow(context: Context, listenUntil: Long, pattern: String) {
     prefs(context).edit()
       .putLong(KEY_LISTEN_UNTIL, listenUntil)
-      .putString(KEY_PREFIX, prefix)
+      .putString(KEY_PATTERN, pattern)
       .remove(KEY_BODY)
       .remove(KEY_RECEIVED_AT)
       .commit()
   }
 
   fun stopWindow(context: Context) {
-    prefs(context).edit().remove(KEY_LISTEN_UNTIL).remove(KEY_PREFIX).commit()
+    prefs(context).edit().remove(KEY_LISTEN_UNTIL).remove(KEY_PATTERN).commit()
   }
 
   /**
-   * Stores the SMS only if a window is open and the body starts with the prefix, then closes
+   * Stores the SMS only if a window is open and the body matches the pattern, then closes
    * the window (one SMS per window). Non-matching SMS are neither stored nor logged.
    */
   fun capture(context: Context, body: String, receivedAt: Long): Boolean {
     val p = prefs(context)
-    val prefix = p.getString(KEY_PREFIX, null) ?: return false
+    val pattern = p.getString(KEY_PATTERN, null) ?: return false
     if (receivedAt > p.getLong(KEY_LISTEN_UNTIL, 0)) return false
-    if (!body.trimStart().startsWith(prefix, ignoreCase = true)) return false
+    val matches = runCatching { Regex(pattern, RegexOption.IGNORE_CASE).containsMatchIn(body) }
+    if (matches.getOrDefault(false) != true) return false
     p.edit()
       .putString(KEY_BODY, body)
       .putLong(KEY_RECEIVED_AT, receivedAt)
       .remove(KEY_LISTEN_UNTIL)
-      .remove(KEY_PREFIX)
+      .remove(KEY_PATTERN)
       .commit()
     return true
   }

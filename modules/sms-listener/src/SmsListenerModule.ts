@@ -9,7 +9,8 @@ type Events = {
 
 export declare class SmsListenerNativeModule extends NativeModule<Events> {
   requestPermission(): Promise<NativePermission>;
-  startListening(durationMs: number, prefix: string): void;
+  /** `pattern`: case-insensitive regex the SMS must match to be captured. */
+  startListening(durationMs: number, pattern: string): void;
   stopListening(): void;
   getPendingSms(): NativeSms | null;
 }

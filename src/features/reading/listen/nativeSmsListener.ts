@@ -5,7 +5,7 @@ import type { SmsListener } from './types';
 export function createNativeSmsListener(native: SmsListenerNativeModule): SmsListener {
   return {
     requestPermission: () => native.requestPermission(),
-    startListening: async (durationMs, prefix) => native.startListening(durationMs, prefix),
+    startListening: async (durationMs, pattern) => native.startListening(durationMs, pattern),
     stopListening: async () => native.stopListening(),
     getPendingSms: async () => native.getPendingSms(),
     onSmsReceived: (callback) => {

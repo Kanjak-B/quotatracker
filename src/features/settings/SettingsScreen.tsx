@@ -13,7 +13,7 @@ import {
 import { useQuotaData } from '../../storage/QuotaDataProvider';
 import { strings } from '../../strings';
 import { useTheme } from '../../theme';
-import { confirmAction } from '../../utils/notify';
+import { confirmAction, reportFailure } from '../../utils/notify';
 import { PlanSummary } from './PlanSummary';
 import { SmsLabelsForm } from './SmsLabelsForm';
 
@@ -56,7 +56,7 @@ export function SettingsScreen() {
                   s.deletePlanTitle,
                   s.deletePlanMessage,
                   strings.common.delete,
-                  () => void deleteArchivedPlan(plan.id),
+                  () => reportFailure(deleteArchivedPlan(plan.id)),
                   true,
                 )
               }

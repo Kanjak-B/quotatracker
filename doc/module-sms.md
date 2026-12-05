@@ -19,19 +19,19 @@ Côté app : `src/features/reading/listen/nativeSmsListener.ts` adapte le module
 | Fonction | Effet |
 |---|---|
 | `requestPermission()` | Popup Android `RECEIVE_SMS`. Résout `granted`, `denied` ou `blocked` (refus définitif : Android ne redemandera plus). |
-| `startListening(durationMs, prefix)` | Ouvre une fenêtre d'écoute (2 min, `SMS_LISTEN_DURATION_MS`) pour les SMS commençant par `prefix` (`Vous avez`, `SMS_PREFIX`). |
+| `startListening(durationMs, pattern)` | Ouvre une fenêtre d'écoute (2 min, `SMS_LISTEN_DURATION_MS`) pour les SMS correspondant à `pattern` : expression régulière `SMS_CAPTURE_PATTERN` (commence par « Vous avez », contient un nombre suivi de « MB » puis « exp: »). Un autre SMS commençant par « Vous avez » ne consomme donc pas la fenêtre. |
 | `stopListening()` | Ferme la fenêtre. |
 | `getPendingSms()` | Renvoie puis efface le SMS capturé en arrière-plan (`{ body, receivedAt }` ou `null`). |
-| événement `onSmsReceived` | `{ body, receivedAt }`, émis si l'app est au premier plan. |
+| événement `onSmsReceived` | `{ body, receivedAt }`, émis si l'app est au premier plan **et** que l'écran d'écoute est abonné. Sinon le SMS reste en attente pour `getPendingSms()`. |
 
 ## Déroulé
 
-1. « Écouter » : permission demandée si besoin, puis `startListening` enregistre la fin de fenêtre et le motif.
+1. « Écouter » : permission demandée si besoin, puis `startListening` enregistre la fin de fenêtre et le motif. En cas d'erreur native, l'écran affiche « autorisation refusée » au lieu de rester bloqué.
 2. Tu composes le code USSD hors de l'app : elle passe en arrière-plan (voire est suspendue).
 3. Le SMS arrive. Android réveille le receiver, **déclaré dans le manifeste**, même si l'app n'est plus active (`SMS_RECEIVED` fait partie des broadcasts autorisés en arrière-plan depuis Android 8).
-4. Le receiver garde le SMS **seulement si** une fenêtre est ouverte et que le texte commence par le motif. Il le stocke et ferme la fenêtre (un seul SMS par fenêtre).
-5. Si l'app est au premier plan, le module envoie aussitôt `onSmsReceived`. Sinon, au retour dans l'app (`AppState` → `active`), `getPendingSms()` récupère le SMS.
-6. Le texte passe par `parseQuotaSms` puis par l'écran de confirmation, comme le copier-coller.
+4. Le receiver garde le SMS **seulement si** une fenêtre est ouverte et que le texte correspond au motif. Il le stocke et ferme la fenêtre (un seul SMS par fenêtre).
+5. Si l'app est au premier plan et l'écran d'écoute affiché, le module envoie aussitôt `onSmsReceived`. Sinon, au retour dans l'app (`AppState` → `active`), `getPendingSms()` récupère le SMS.
+6. Le texte passe par `parseQuotaSms` puis par l'écran de confirmation, comme le copier-coller. Le relevé est refusé s'il tombe hors de la période (avant le début ou après la fin) : proposer alors une nouvelle période.
 
 ## Sécurité et vie privée
 
@@ -47,7 +47,8 @@ Le code Kotlin n'a pas de tests automatisés (il faudrait un émulateur Android)
 
 - `nativeSmsListener.test.ts` : transmission des appels et abonnement à l'événement ;
 - `useSmsListen.test.ts` : écoute, SMS au premier plan, SMS en attente à la reprise, refus définitif, arrêt ;
-- `listenMachine.test.ts` : machine d'états.
+- `listenMachine.test.ts` : machine d'états ;
+- `capturePattern.test.ts` : le motif de capture accepte les vrais SMS de quota et ignore les autres « Vous avez… ».
 
 ## Déboguer sur le téléphone (facultatif)
 

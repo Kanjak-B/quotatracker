@@ -13,6 +13,12 @@ export const SMS_LOT_LABELS = {
   lot2: 'Internet (bonus RDV)',
 };
 
+/**
+ * Regex (case-insensitive) an incoming SMS must match to be captured while listening, so that
+ * an unrelated "Vous avez…" SMS cannot consume the listening window.
+ */
+export const SMS_CAPTURE_PATTERN = String.raw`^\s*${SMS_PREFIX}[\s\S]*\d\s*MB[\s\S]*exp:`;
+
 /** Duration of an SMS listening window. */
 export const SMS_LISTEN_DURATION_MS = 2 * 60 * 1000;
 

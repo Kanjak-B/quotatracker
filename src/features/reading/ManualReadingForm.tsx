@@ -13,7 +13,8 @@ type Props = {
   plan: Plan;
   /** Lot 2 is pre-filled with this value (last reading, or initial amount). */
   lastLot2: number;
-  onSave: (at: number, lot1: number, lot2: number) => Promise<void>;
+  /** Resolves true when saved. */
+  onSave: (at: number, lot1: number, lot2: number) => Promise<boolean>;
 };
 
 export function ManualReadingForm({ plan, lastLot2, onSave }: Props) {
@@ -29,9 +30,10 @@ export function ManualReadingForm({ plan, lastLot2, onSave }: Props) {
     setErrors({});
     setSaving(true);
     try {
-      await onSave(at, result.lot1, result.lot2);
-      setLot1('');
-      setAt(Date.now());
+      if (await onSave(at, result.lot1, result.lot2)) {
+        setLot1('');
+        setAt(Date.now());
+      }
     } finally {
       setSaving(false);
     }

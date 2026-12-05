@@ -11,6 +11,7 @@ function setup(overrides: Partial<Parameters<typeof ReadingConfirmation>[0]> = {
   const props = {
     parsed,
     at: new Date(2026, 11, 6, 21, 0).getTime(),
+    planStart: new Date(2026, 11, 4, 22, 0).getTime(),
     planEnd,
     onConfirm: jest.fn(),
     onCancel: jest.fn(),
@@ -51,5 +52,11 @@ describe('ReadingConfirmation', () => {
     expect(alert).toHaveBeenCalledTimes(1);
     expect(props.onUpdateEnd).toHaveBeenCalledWith(expiration);
     expect(props.onConfirm).not.toHaveBeenCalled();
+  });
+
+  it('never proposes an end before the plan start', async () => {
+    const { props } = setup({ planStart: expiration + 1 });
+    await render(<ReadingConfirmation {...props} />);
+    expect(screen.queryByText('Mettre à jour la fin de période')).toBeNull();
   });
 });

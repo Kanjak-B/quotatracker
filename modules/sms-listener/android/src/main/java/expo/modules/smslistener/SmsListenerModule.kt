@@ -15,6 +15,9 @@ class SmsListenerModule : Module() {
 
   @Volatile private var inForeground = true
 
+  /** True while JS has an onSmsReceived listener (the Listen screen is mounted). */
+  @Volatile private var observed = false
+
   override fun definition() = ModuleDefinition {
     Name("SmsListener")
 
@@ -24,6 +27,8 @@ class SmsListenerModule : Module() {
     OnDestroy { if (instance?.get() === this@SmsListenerModule) instance = null }
     OnActivityEntersForeground { inForeground = true }
     OnActivityEntersBackground { inForeground = false }
+    OnStartObserving(EVENT) { observed = true }
+    OnStopObserving(EVENT) { observed = false }
 
     // Resolves "granted", "denied" or "blocked" (denied permanently: Android won't ask again).
     AsyncFunction("requestPermission") { promise: Promise ->
@@ -44,8 +49,8 @@ class SmsListenerModule : Module() {
       }, Manifest.permission.RECEIVE_SMS)
     }
 
-    Function("startListening") { durationMs: Double, prefix: String ->
-      SmsStore.startWindow(context, System.currentTimeMillis() + durationMs.toLong(), prefix)
+    Function("startListening") { durationMs: Double, pattern: String ->
+      SmsStore.startWindow(context, System.currentTimeMillis() + durationMs.toLong(), pattern)
     }
 
     Function("stopListening") { SmsStore.stopWindow(context) }
@@ -55,9 +60,12 @@ class SmsListenerModule : Module() {
     }
   }
 
-  /** Sends the captured SMS to JS right away when the app is visible; otherwise it stays pending. */
+  /**
+   * Sends the captured SMS to JS right away when the app is visible and listening for it;
+   * otherwise it stays pending for getPendingSms().
+   */
   private fun emitPending() {
-    if (!inForeground) return
+    if (!inForeground || !observed) return
     val (body, receivedAt) = SmsStore.takePending(context) ?: return
     sendEvent(EVENT, toJs(body, receivedAt))
   }

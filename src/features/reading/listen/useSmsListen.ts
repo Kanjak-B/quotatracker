@@ -3,12 +3,12 @@ import { AppState } from 'react-native';
 
 import { SMS_LISTEN_DURATION_MS } from '../../../config';
 import { initialListenState, listenReducer } from './listenMachine';
-import type { SmsListener } from './types';
+import type { SmsListener, SmsPermission } from './types';
 
 const TICK_MS = 1000;
 
 /** Drives the listening window: permission, countdown, foreground events, pending SMS. */
-export function useSmsListen(listener: SmsListener, prefix: string) {
+export function useSmsListen(listener: SmsListener, pattern: string) {
   const [state, dispatch] = useReducer(listenReducer, initialListenState);
   const [now, setNow] = useState(() => Date.now());
 
@@ -37,12 +37,18 @@ export function useSmsListen(listener: SmsListener, prefix: string) {
 
   const start = useCallback(async () => {
     dispatch({ type: 'request' });
-    const result = await listener.requestPermission();
+    let result: SmsPermission;
+    try {
+      result = await listener.requestPermission();
+      if (result === 'granted') await listener.startListening(SMS_LISTEN_DURATION_MS, pattern);
+    } catch {
+      // Native failure (no activity, permissions module unavailable): treat as not granted.
+      result = 'denied';
+    }
     const startedAt = Date.now();
-    if (result === 'granted') await listener.startListening(SMS_LISTEN_DURATION_MS, prefix);
     setNow(startedAt);
     dispatch({ type: 'permission', result, endsAt: startedAt + SMS_LISTEN_DURATION_MS });
-  }, [listener, prefix]);
+  }, [listener, pattern]);
 
   const stop = useCallback(() => {
     void listener.stopListening();

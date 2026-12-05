@@ -71,6 +71,10 @@ describe('validateReading', () => {
       ok: false,
       errors: { at: 'future' },
     });
+    expect(validateReading({ at: 32 * DAY, lot1: '1', lot2: '1' }, plan, 40 * DAY)).toEqual({
+      ok: false,
+      errors: { at: 'afterEnd' },
+    });
   });
 
   it('rejects invalid amounts', () => {

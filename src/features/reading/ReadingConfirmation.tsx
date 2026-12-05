@@ -13,6 +13,7 @@ const s = strings.reading;
 type Props = {
   parsed: ParsedSms;
   at: number;
+  planStart: number;
   planEnd: number;
   saving?: boolean;
   onConfirm: () => void;
@@ -24,6 +25,7 @@ type Props = {
 export function ReadingConfirmation({
   parsed,
   at,
+  planStart,
   planEnd,
   saving = false,
   onConfirm,
@@ -32,8 +34,11 @@ export function ReadingConfirmation({
 }: Props) {
   const theme = useTheme();
   const { expiration } = parsed;
+  // Only a plausible end (after the plan start) can replace the current one.
   const endDiffers =
-    expiration !== null && Math.abs(expiration - planEnd) > EXPIRATION_TOLERANCE_MS;
+    expiration !== null &&
+    expiration > planStart &&
+    Math.abs(expiration - planEnd) > EXPIRATION_TOLERANCE_MS;
 
   return (
     <Card>

@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 import { Button, Card, Text } from '../../components';
-import { SMS_PREFIX } from '../../config';
+import { SMS_CAPTURE_PATTERN } from '../../config';
 import { parseQuotaSms, type ParsedSms, type SmsLabels } from '../../core/sms';
 import { strings } from '../../strings';
 import { formatCountdown } from '../../utils/format';
@@ -19,7 +19,7 @@ type Props = {
 
 /** "Écoute SMS" mode: listening window, then the parsed SMS goes to confirmation. */
 export function ListenReading({ labels, onParsed, onUsePaste, listener = smsListener }: Props) {
-  const { state, remainingMs, start, stop, reset } = useSmsListen(listener, SMS_PREFIX);
+  const { state, remainingMs, start, stop, reset } = useSmsListen(listener, SMS_CAPTURE_PATTERN);
   const parsed = state.status === 'received' ? parseQuotaSms(state.sms.body, labels) : null;
 
   useEffect(() => {
