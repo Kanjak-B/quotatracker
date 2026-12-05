@@ -1,5 +1,6 @@
 import type { SmsLabels } from '../core/sms';
 import type { Plan, Reading } from '../core/types';
+import type { ThemeMode } from '../theme/tokens';
 
 /** Minimal async key-value store (AsyncStorage-compatible). */
 export type KeyValueStore = {
@@ -17,6 +18,7 @@ export type StoredPlan = Plan & {
 
 export type Settings = {
   smsLabels: SmsLabels;
+  themeMode: ThemeMode;
 };
 
 export type StoredData = {

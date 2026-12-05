@@ -1,5 +1,7 @@
 import { Pressable } from 'react-native';
 
+import { Icon, type IconName } from './Icon';
+
 import { useTheme } from '../theme';
 import { Text, type TextTone } from './Text';
 
@@ -10,9 +12,19 @@ type Props = {
   onPress: () => void;
   variant?: ButtonVariant;
   disabled?: boolean;
+  icon?: IconName;
+  /** `large`: prominent call to action. */
+  size?: 'normal' | 'large';
 };
 
-export function Button({ label, onPress, variant = 'primary', disabled = false }: Props) {
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  disabled = false,
+  icon,
+  size = 'normal',
+}: Props) {
   const theme = useTheme();
   const { colors } = theme;
 
@@ -27,9 +39,11 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
       disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => ({
-        minHeight: theme.sizes.minTouch,
+        minHeight: size === 'large' ? theme.sizes.heroButtonHeight : theme.sizes.minTouch,
         paddingHorizontal: theme.spacing.lg,
-        borderRadius: theme.radii.md,
+        borderRadius: size === 'large' ? theme.radii.lg : theme.radii.md,
+        flexDirection: 'row',
+        gap: theme.spacing.sm,
         borderWidth: theme.sizes.borderWidth,
         borderColor,
         backgroundColor,
@@ -38,7 +52,12 @@ export function Button({ label, onPress, variant = 'primary', disabled = false }
         opacity: disabled ? theme.opacity.disabled : pressed ? theme.opacity.pressed : 1,
       })}
     >
-      <Text tone={tone} style={{ fontWeight: theme.typography.subtitle.fontWeight }}>
+      {icon ? <Icon name={icon} color={tone} /> : null}
+      <Text
+        variant={size === 'large' ? 'subtitle' : 'body'}
+        tone={tone}
+        style={{ fontWeight: theme.typography.subtitle.fontWeight }}
+      >
         {label}
       </Text>
     </Pressable>

@@ -1,31 +1,74 @@
 import { Tabs } from 'expo-router';
+import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Text } from '../../components';
+import { Icon, type IconName } from '../../components';
+import { HeaderTitle } from '../../features/shared/HeaderTitle';
+import { ThemeToggle } from '../../features/shared/ThemeToggle';
 import { strings } from '../../strings';
 import { useTheme } from '../../theme';
 
-const tabs = [
-  { name: 'index', title: strings.tabs.home },
-  { name: 'reading', title: strings.tabs.reading },
-  { name: 'forecast', title: strings.tabs.forecast },
-  { name: 'settings', title: strings.tabs.settings },
-] as const;
+const tabs: readonly { name: string; title: string; icon: IconName; activeIcon: IconName }[] = [
+  { name: 'index', title: strings.tabs.home, icon: 'home-outline', activeIcon: 'home' },
+  { name: 'reading', title: strings.tabs.reading, icon: 'create-outline', activeIcon: 'create' },
+  {
+    name: 'forecast',
+    title: strings.tabs.forecast,
+    icon: 'calendar-outline',
+    activeIcon: 'calendar',
+  },
+  {
+    name: 'settings',
+    title: strings.tabs.settings,
+    icon: 'settings-outline',
+    activeIcon: 'settings',
+  },
+];
+
+function TabIcon({ icon, focused }: { icon: IconName; focused: boolean }) {
+  const theme = useTheme();
+  return (
+    // Active tab: filled icon inside a tinted pill (not color alone).
+    <View
+      style={{
+        width: theme.sizes.tabPillWidth,
+        height: theme.sizes.tabPillHeight,
+        borderRadius: theme.radii.pill,
+        alignItems: 'center',
+        justifyContent: 'center',
+        backgroundColor: focused ? theme.colors.primarySoft : 'transparent',
+      }}
+    >
+      <Icon name={icon} color={focused ? 'primary' : 'textMuted'} />
+    </View>
+  );
+}
 
 export default function TabsLayout() {
   const theme = useTheme();
   const { colors } = theme;
+  const insets = useSafeAreaInsets();
   return (
     <Tabs
       screenOptions={{
         headerStyle: { backgroundColor: colors.surface },
         headerTintColor: colors.text,
         headerShadowVisible: false,
+        headerTitleAlign: 'left',
+        headerRight: () => (
+          <View style={{ marginRight: theme.spacing.md }}>
+            <ThemeToggle />
+          </View>
+        ),
         sceneStyle: { backgroundColor: colors.background },
-        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.textMuted,
-        tabBarIconStyle: { display: 'none' },
-        tabBarItemStyle: { justifyContent: 'center', minHeight: theme.sizes.minTouch },
+        tabBarShowLabel: false,
+        tabBarStyle: {
+          backgroundColor: colors.surface,
+          borderTopColor: colors.border,
+          height: theme.sizes.tabBarHeight + insets.bottom,
+          paddingBottom: insets.bottom,
+          paddingTop: theme.spacing.sm,
+        },
       }}
     >
       {tabs.map((tab) => (
@@ -34,15 +77,10 @@ export default function TabsLayout() {
           name={tab.name}
           options={{
             title: tab.title,
-            // Active tab is bold as well as colored (not color alone).
-            tabBarLabel: ({ focused }) => (
-              <Text
-                variant="caption"
-                tone={focused ? 'primary' : 'textMuted'}
-                style={{ fontWeight: focused ? theme.fontWeights.bold : theme.fontWeights.regular }}
-              >
-                {tab.title}
-              </Text>
+            headerTitle: () => <HeaderTitle title={tab.title} />,
+            tabBarAccessibilityLabel: tab.title,
+            tabBarIcon: ({ focused }) => (
+              <TabIcon icon={focused ? tab.activeIcon : tab.icon} focused={focused} />
             ),
           }}
         />

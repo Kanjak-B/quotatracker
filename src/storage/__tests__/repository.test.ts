@@ -38,7 +38,7 @@ describe('QuotaRepository', () => {
       schemaVersion: SCHEMA_VERSION,
       currentPlan: null,
       history: [],
-      settings: { smsLabels: SMS_LOT_LABELS },
+      settings: { smsLabels: SMS_LOT_LABELS, themeMode: 'system' },
     });
   });
 
@@ -116,6 +116,20 @@ describe('migrate', () => {
       schemaVersion: 2,
       a: true,
       b: true,
+    });
+  });
+
+  it('upgrades v1 data with the default theme preference', () => {
+    const v1 = {
+      schemaVersion: 1,
+      currentPlan: null,
+      history: [],
+      settings: { smsLabels: { lot1: 'A', lot2: 'B' } },
+    };
+    expect(migrate(v1)).toEqual({
+      ...v1,
+      schemaVersion: SCHEMA_VERSION,
+      settings: { smsLabels: { lot1: 'A', lot2: 'B' }, themeMode: 'system' },
     });
   });
 

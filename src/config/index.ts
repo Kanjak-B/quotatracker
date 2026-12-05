@@ -30,3 +30,15 @@ export const REFRESH_INTERVAL_MS = 60 * 1000;
 
 /** Number of readings listed on the Reading screen. */
 export const RECENT_READINGS_COUNT = 10;
+
+/** Information shown on the "À propos" screen (the version comes from app.json). */
+export const APP_INFO = {
+  author: 'Kanjak',
+  github: 'kanjak-b',
+  githubUrl: 'https://github.com/kanjak-b',
+  email: 'kanjak.breniacs@gmail.com',
+  repositoryUrl: 'https://github.com/Kanjak-B/quotatracker',
+  issuesUrl: 'https://github.com/Kanjak-B/quotatracker/issues',
+  /** Release date of the current version (local date). */
+  releaseDate: new Date(2026, 11, 6).getTime(),
+};

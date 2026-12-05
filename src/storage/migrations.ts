@@ -1,21 +1,27 @@
 import { SMS_LOT_LABELS } from '../config';
 import type { StoredData } from './types';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 type Document = { schemaVersion: number } & Record<string, unknown>;
 
 /** `migrations[n]` upgrades a document from version n to n + 1. */
 export type Migrations = Record<number, (doc: Document) => Document>;
 
-const MIGRATIONS: Migrations = {};
+const MIGRATIONS: Migrations = {
+  // v2: theme preference (follows the system by default).
+  1: (doc) => ({
+    ...doc,
+    settings: { ...(doc.settings as Record<string, unknown>), themeMode: 'system' },
+  }),
+};
 
 export function emptyData(): StoredData {
   return {
     schemaVersion: SCHEMA_VERSION,
     currentPlan: null,
     history: [],
-    settings: { smsLabels: { ...SMS_LOT_LABELS } },
+    settings: { smsLabels: { ...SMS_LOT_LABELS }, themeMode: 'system' },
   };
 }
 

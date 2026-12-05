@@ -2,6 +2,36 @@ const plural = (n: number, one: string, many: string) => (n > 1 ? many : one);
 
 export const fr = {
   appName: 'QuotaTracker',
+  logo: 'QT',
+  tagline: 'Garde le contrôle de ton forfait Internet.',
+  theme: {
+    toDark: 'Passer en mode sombre',
+    toLight: 'Passer en mode clair',
+    appearance: 'Apparence',
+    appearanceHelp: 'Auto suit le réglage du téléphone.',
+    modes: { system: 'Auto', light: 'Clair', dark: 'Sombre' },
+  },
+  about: {
+    title: 'À propos',
+    open: 'À propos de QuotaTracker',
+    openHint: 'Version, auteur et confidentialité',
+    version: 'Version',
+    releaseDate: 'Date de sortie',
+    author: 'Auteur',
+    contact: 'Contact',
+    github: 'GitHub',
+    email: 'E-mail',
+    sourceCode: 'Code source',
+    reportIssue: 'Signaler un problème',
+    openLinkHint: 'Ouvre le lien',
+    privacyTitle: 'Confidentialité',
+    privacy: [
+      'Toutes tes données restent sur ton téléphone.',
+      'Aucun compte, aucune publicité, aucun envoi de données.',
+      'Les SMS ne sont lus que pendant une écoute que tu déclenches.',
+    ],
+    madeBy: (author: string) => `Conçu par ${author}`,
+  },
   common: {
     cancel: 'Annuler',
     confirm: 'Confirmer',
@@ -121,8 +151,8 @@ export const fr = {
     deleteTitle: 'Supprimer ce relevé ?',
     readingLine: (date: string, source: string) => `${date} · ${source}`,
     listen: {
-      steps: ['1. Touche Écouter.', '2. Compose ton code USSD.', '3. Attends le SMS.'],
-      start: 'Écouter',
+      listeningHint: 'Compose ton code USSD, puis attends le SMS.',
+      start: 'Écouter le SMS',
       stop: 'Arrêter',
       requesting: 'Demande d’autorisation…',
       listening: (remaining: string) => `Écoute en cours… ${remaining}`,
@@ -135,6 +165,12 @@ export const fr = {
     },
   },
   home: {
+    remainingLabel: 'Mo restants',
+    remainingPercent: (percent: string) => `${percent} % du forfait`,
+    listenTitle: 'Relevé par SMS',
+    listenHint: 'Touche Écouter, puis compose ton code USSD.',
+    otherModes: 'Saisie manuelle ou copier-coller',
+    projectionTitle: 'Projection',
     remainingTotal: 'Restant total',
     cap: 'Plafond par jour',
     daysLeft: 'Jours restants',
@@ -157,6 +193,7 @@ export const fr = {
     noReadingMessage:
       'Voici le restant théorique. Saisis un premier relevé pour savoir si tu es en avance ou en retard.',
     newReading: 'Nouveau relevé',
+    theoreticalNow: 'Théorique maintenant',
     ended: 'Période terminée',
     endedMessage: 'Crée une nouvelle période pour continuer le suivi.',
     notStarted: (date: string) => `La période commence le ${date}.`,

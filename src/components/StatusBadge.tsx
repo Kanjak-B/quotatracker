@@ -14,6 +14,12 @@ export const statusColor: Record<
   behind: 'danger',
 };
 
+const statusBackground = {
+  ahead: 'successSoft',
+  onTrack: 'primarySoft',
+  behind: 'dangerSoft',
+} as const satisfies Record<QuotaStatus, ColorName>;
+
 type Props = {
   status: QuotaStatus;
   /** Optional detail appended to the status label, e.g. "de 1 045 Mo (0,8 jour)". */
@@ -34,21 +40,24 @@ export function StatusBadge({ status, detail, size = 'md' }: Props) {
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        alignSelf: large ? 'stretch' : 'flex-start',
+        alignSelf: large ? 'stretch' : 'center',
+        justifyContent: 'center',
         gap: theme.spacing.sm,
         minHeight: theme.sizes.minTouch,
         paddingHorizontal: large ? theme.spacing.lg : theme.spacing.md,
         paddingVertical: large ? theme.spacing.md : theme.spacing.xs,
-        borderRadius: theme.radii.md,
-        borderWidth: theme.sizes.borderWidth,
-        borderColor: theme.colors[tone],
-        backgroundColor: theme.colors.surface,
+        borderRadius: theme.radii.pill,
+        backgroundColor: theme.colors[statusBackground[status]],
       }}
     >
       <Text variant={large ? 'subtitle' : 'body'} tone={tone}>
         {strings.statusIcon[status]}
       </Text>
-      <Text variant={large ? 'subtitle' : 'body'} tone={tone} style={{ flexShrink: 1 }}>
+      <Text
+        variant={large ? 'subtitle' : 'body'}
+        tone={tone}
+        style={{ flexShrink: 1, fontWeight: theme.fontWeights.semibold }}
+      >
         {label}
       </Text>
     </View>

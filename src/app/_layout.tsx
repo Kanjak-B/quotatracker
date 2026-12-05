@@ -1,7 +1,7 @@
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 
-import { QuotaDataProvider } from '../storage/QuotaDataProvider';
+import { QuotaDataProvider, useQuotaData } from '../storage/QuotaDataProvider';
 import { strings } from '../strings';
 import { ThemeProvider, useTheme } from '../theme';
 
@@ -19,18 +19,27 @@ function RootStack() {
       >
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="plan/new" options={{ title: strings.planForm.title }} />
+        <Stack.Screen name="about" options={{ title: strings.about.title }} />
       </Stack>
       <StatusBar style={scheme === 'dark' ? 'light' : 'dark'} />
     </>
   );
 }
 
+/** The theme preference lives in the stored settings. */
+function ThemedApp() {
+  const { data } = useQuotaData();
+  return (
+    <ThemeProvider mode={data?.settings.themeMode ?? 'system'}>
+      <RootStack />
+    </ThemeProvider>
+  );
+}
+
 export default function RootLayout() {
   return (
-    <ThemeProvider>
-      <QuotaDataProvider>
-        <RootStack />
-      </QuotaDataProvider>
-    </ThemeProvider>
+    <QuotaDataProvider>
+      <ThemedApp />
+    </QuotaDataProvider>
   );
 }

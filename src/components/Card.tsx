@@ -15,6 +15,7 @@ export function Card({ style, ...rest }: ViewProps) {
           padding: theme.spacing.lg,
           gap: theme.spacing.md,
         },
+        theme.shadows.card,
         style,
       ]}
       {...rest}
