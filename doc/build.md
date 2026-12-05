@@ -7,10 +7,14 @@ L'APK est construit par GitHub Actions (workflow `release.yml`, voir `ci-cd.md`)
 ## 1. Lancer le build
 
 1. Pousser le code : `git push origin develop`.
-2. Sur GitHub, ouvrir le dépôt > onglet **Actions** > workflow **Android APK** > bouton **Run workflow** > branche `develop` > **Run workflow**.
-3. Attendre la fin (environ 10 à 15 min, coche verte).
+2. Créer et pousser un tag de version (le numéro doit être nouveau à chaque build) :
+   ```bash
+   git tag v0.1.1
+   git push origin v0.1.1
+   ```
+3. Attendre la fin dans l'onglet **Actions** (environ 10 à 15 min, coche verte). L'APK est joint à la **release** du tag (onglet **Releases**), facile à télécharger depuis le téléphone.
 
-Pour une version : créer et pousser un tag, ex. `git tag v1.0.0 && git push origin v1.0.0`. L'APK est alors aussi joint à une **release** GitHub (onglet **Releases**), plus simple à télécharger depuis le téléphone.
+Le bouton manuel **Actions** > **Android APK** > **Run workflow** n'apparaît que lorsque le workflow est présent sur la branche par défaut (`master`) : avant la fusion de `develop` dans `master`, passer par un tag.
 
 ## 2. Récupérer l'APK
 
