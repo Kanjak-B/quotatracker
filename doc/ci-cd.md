@@ -32,6 +32,7 @@ npm test
 
 - **Déclenchement** : manuel (onglet **Actions** > **Android APK** > **Run workflow**) ou push d'un tag `v*` (ex. `v1.0.0`).
 - **Étapes** : `npm ci`, tests unitaires, `expo prebuild` (génère `android/`, dont le module `sms-listener`), `./gradlew assembleRelease` avec JDK 17, signature, publication.
+- **Taille** : seul le code natif `arm64-v8a` est inclus (tous les téléphones Android récents ; `x86`/`x86_64` ne servent qu'aux émulateurs, `armeabi-v7a` aux vieux téléphones 32 bits), et les ressources inutilisées sont retirées. Pour un téléphone 32 bits, remplacer par `-PreactNativeArchitectures=armeabi-v7a`.
 - **Résultat** : l'APK `quotatracker-<branche ou tag>.apk` est disponible en **artefact** du run (zip `quotatracker-apk`). Sur un tag, il est aussi joint à une **release GitHub**.
 - **Cache** : npm (lockfile) et Gradle (`gradle/actions/setup-gradle`).
 - Durée indicative : 10 à 15 min.

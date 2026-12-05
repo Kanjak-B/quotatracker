@@ -47,9 +47,14 @@ jobs:
 
       # Without release keystore, Gradle signs with the project's debug keystore:
       # always the same key, so a new APK installs over the previous one.
+      # Size: only the arm64-v8a native code (all recent Android phones; x86 is for emulators)
+      # and unused resources removed.
       - name: Build release APK
         working-directory: android
-        run: ./gradlew assembleRelease --no-daemon
+        run: >
+          ./gradlew assembleRelease --no-daemon
+          -PreactNativeArchitectures=arm64-v8a
+          -Pandroid.enableShrinkResourcesInReleaseBuilds=true
 
       # Optional: re-sign with your own keystore when the secrets are configured (see doc/ci-cd.md).
       - name: Sign with release keystore
