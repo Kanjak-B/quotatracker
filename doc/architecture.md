@@ -33,7 +33,7 @@ Les écrans qui ont besoin d'une période passent par `PlanGate` (`features/shar
 
 ## Écoute SMS
 
-L'écran Relevé dépend de l'interface `SmsListener` (`features/reading/listen/types.ts`) : `requestPermission`, `startListening`, `stopListening`, `getPendingSms`, `onSmsReceived`. L'implémentation actuelle est factice : elle émet un SMS d'exemple 3 s après le début de l'écoute. En phase 3, le module natif remplace `smsListener` dans `features/reading/listen/index.ts`, sans changer l'UI. La machine d'états (`listenMachine.ts`) est pure et testée.
+L'écran Relevé dépend de l'interface `SmsListener` (`features/reading/listen/types.ts`) : `requestPermission`, `startListening`, `stopListening`, `getPendingSms`, `onSmsReceived`. `features/reading/listen/index.ts` utilise le module natif `modules/sms-listener` (voir `module-sms.md`) lorsqu'il est présent dans le binaire, sinon une implémentation factice (Expo Go) qui émet un SMS d'exemple 3 s après le début de l'écoute. La machine d'états (`listenMachine.ts`) est pure et testée.
 
 ## Couches
 
